@@ -1,0 +1,66 @@
+import random
+import time
+from collections import Counter
+import pygame
+
+# Initialize sound mixer
+pygame.mixer.init()
+
+# Load sound effects
+win_sound = pygame.mixer.Sound("win.wav")
+lose_sound = pygame.mixer.Sound("lose.wav")
+draw_sound = pygame.mixer.Sound("draw.wav")
+
+moves = ["rock", "paper", "scissors"]
+user_history = []
+user_score = 0
+computer_score = 0
+
+def animate_countdown():
+    for word in ["Rock...", "Paper...", "Scissors...", "Shoot!"]:
+        print(word)
+        time.sleep(0.5)
+
+while True:
+    user_move = input("Enter rock, paper, or scissors (or 'quit'): ").lower()
+    if user_move == "quit":
+        print("Thanks for playing! 👋")
+        break
+    if user_move not in moves:
+        print("Invalid choice.")
+        continue
+
+    # Add animation
+    animate_countdown()
+
+    # AI Prediction: most common move
+    user_history.append(user_move)
+    if user_history:
+        most_common_move = Counter(user_history).most_common(1)[0][0]
+        if most_common_move == "rock":
+            computer_move = "paper"
+        elif most_common_move == "paper":
+            computer_move = "scissors"
+        else:
+            computer_move = "rock"
+    else:
+        computer_move = random.choice(moves)
+
+    print(f"Computer chose: {computer_move}")
+
+    # Winner logic
+    if user_move == computer_move:
+        print("It's a draw! 😐")
+        draw_sound.play()
+    elif (user_move == "rock" and computer_move == "scissors") or \
+         (user_move == "scissors" and computer_move == "paper") or \
+         (user_move == "paper" and computer_move == "rock"):
+        print("You win! 🎉")
+        win_sound.play()
+        user_score += 1
+    else:
+        print("Computer wins! 🤖")
+        lose_sound.play()
+        computer_score += 1
+
+    print(f"Score → You: {user_score} | Computer: {computer_score}\n")
